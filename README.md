@@ -26,7 +26,7 @@ This is an unofficial project. It is not affiliated with or endorsed by Slamtec.
 
 | System | Status |
 |---|---|
-| macOS 14.8.9, Intel | Tested |
+| macOS 14.8.9, Intel Mac | Tested with a real RPLIDAR C1 (firmware 1.02) |
 | Other macOS versions | Not tested. The code needs macOS 12 or later |
 | Apple Silicon Macs | Not tested |
 | Ubuntu | Not supported |
@@ -72,7 +72,8 @@ The app finds the serial port by itself.
 ### Choose the serial port yourself
 
 The app looks for the USB ID `10c4:ea60`. This is a generic ID, also used by many ESP32 boards. If several
-matching devices are connected, the app lists them and does not choose one.
+matching devices are connected, the app lists them and does not choose one. If the device is not an RPLIDAR, the
+app shows an error. This was tested with simulated devices. A real ESP32 board with the same USB chip was not tested.
 
 To find the right port, run this command with the lidar unplugged, then again with it connected. The new
 name is the lidar:
@@ -93,7 +94,7 @@ Then start the app from the project folder with that name:
 |---|---|---|
 | `--port PORT` | Serial port of the lidar | Found by USB ID |
 | `--baud RATE` | Baud rate. The C1 uses only 460800 | 460800 |
-| `--self-test FOLDER` | **Starts the motor**, scans for about 25 seconds and saves pictures of the window in an existing folder | Off |
+| `--self-test FOLDER` | **Starts the motor**, scans twice in about 25 seconds and saves pictures of the window in an existing folder. Exits with an error code if the scan fails or gives no points | Off |
 | `--help` | Shows the options | |
 
 ## Controls
