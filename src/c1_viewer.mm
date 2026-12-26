@@ -107,6 +107,34 @@ static std::string checkPort(std::string &port) {
     return "";
 }
 
+// Passes everything to the SDK's serial channel. SDK 2.1.0 crashes if it is closed while received data is
+// still waiting (delete[] in AsyncTransceiver::unbindAndClose), so call drain() before deleting the driver.
+class SafeChannel : public sl::ISerialPortChannel {
+public:
+    explicit SafeChannel(sl::IChannel *c) : ch(static_cast<sl::ISerialPortChannel *>(c)) {}
+    ~SafeChannel() { delete ch; }
+    void drain() { closing = true; usleep(300000); }  // take no new data, let the SDK use what it has
+    bool open() { return ch->open(); }
+    void close() { ch->close(); }
+    void flush() { ch->flush(); }
+    bool waitForData(size_t n, sl_u32 ms, size_t *ready) { return ch->waitForData(n, ms, ready); }
+    sl_result waitForDataExt(size_t &n, sl_u32 ms) {
+        sl_result r = closing ? SL_RESULT_OPERATION_TIMEOUT : ch->waitForDataExt(n, ms);
+        if (!closing) return r;
+        n = 0;
+        usleep(10000);
+        return SL_RESULT_OPERATION_TIMEOUT;
+    }
+    int write(const void *d, size_t n) { return ch->write(d, n); }
+    int read(void *d, size_t n) { return ch->read(d, n); }
+    void clearReadCache() { ch->clearReadCache(); }
+    void setDTR(bool on) { ch->setDTR(on); }
+    int getChannelType() { return ch->getChannelType(); }
+private:
+    sl::ISerialPortChannel *ch;
+    std::atomic<bool> closing{false};
+};
+
 // ---------------------------------------------------------------- sensor thread
 class Sensor {
 public:
@@ -152,14 +180,15 @@ private:
         std::string port, problem = checkPort(port);
         if (!problem.empty()) return set(State::Failed, problem);
 
-        sl::IChannel *ch = *sl::createSerialPortChannel(port, gBaud);
+        SafeChannel *ch = new SafeChannel(*sl::createSerialPortChannel(port, gBaud));
         sl::ILidarDriver *drv = *sl::createLidarDriver();
         std::string error = session(drv, ch, port);
         if (access(port.c_str(), F_OK) != 0) {
             // Unplugged: the SDK may never return from closing, so do not wait for it.
-            std::thread([drv, ch] { delete drv; delete ch; }).detach();
+            std::thread([drv, ch] { ch->drain(); delete drv; delete ch; }).detach();
             return set(State::Failed, "The sensor was unplugged. Reconnect it and press Start.");
         }
+        ch->drain();
         delete drv;  // closes the port
         delete ch;
         if (error.empty()) set(State::Idle, "Stopped.");
