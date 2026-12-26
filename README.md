@@ -7,8 +7,7 @@ sensor readings only, never simulated data. **ROS 2 is not needed.**
 
 This is an unofficial project. It is not affiliated with or endorsed by Slamtec.
 
-<!-- SCREENSHOT: docs/images/screenshot.png -->
-*Screenshot coming soon.*
+![RPLIDAR C1 Viewer showing a live scan of a room](docs/images/screenshot.png)
 
 ## What it shows
 
