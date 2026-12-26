@@ -1,5 +1,7 @@
 # RPLIDAR C1 Viewer
 
+[![Build](https://github.com/kacem-bn/rplidar-c1-viewer/actions/workflows/build.yml/badge.svg)](https://github.com/kacem-bn/rplidar-c1-viewer/actions/workflows/build.yml)
+
 > **macOS only.** This app does not work on Ubuntu, Windows or the Arduino UNO Q.
 
 A small Mac app that shows live data from a Slamtec RPLIDAR C1 connected by USB. It shows real
@@ -35,7 +37,7 @@ This is an unofficial project. It is not affiliated with or endorsed by Slamtec.
 |---|---|
 | macOS 14.8.9, Intel Mac | Tested with a real RPLIDAR C1 (firmware 1.02) |
 | Other macOS versions | Not tested. The code needs macOS 12 or later |
-| Apple Silicon Macs | Not tested |
+| Apple Silicon Macs | Builds automatically on GitHub. Not tested with a real lidar |
 | Ubuntu | Not supported |
 | Windows | Not supported |
 | Arduino UNO Q | Not supported |
