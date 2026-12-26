@@ -107,8 +107,10 @@ static std::string checkPort(std::string &port) {
     return "";
 }
 
-// Passes everything to the SDK's serial channel. SDK 2.1.0 crashes if it is closed while received data is
-// still waiting (delete[] in AsyncTransceiver::unbindAndClose), so call drain() before deleting the driver.
+// Works around a bug in Slamtec SDK 2.1.0. When the SDK closes the port, it frees any received data still in
+// its queue with delete[] instead of delete (AsyncTransceiver::unbindAndClose), and the app crashes. This is
+// easy to trigger with a device that keeps sending, such as an ESP32 board. The SDK files are kept unchanged,
+// so this class passes everything to the SDK's own channel, and drain() lets the queue empty before closing.
 class SafeChannel : public sl::ISerialPortChannel {
 public:
     explicit SafeChannel(sl::IChannel *c) : ch(static_cast<sl::ISerialPortChannel *>(c)) {}
@@ -380,6 +382,7 @@ static void drawText(NSString *s, NSPoint p, double size, NSColor *c, int align 
     double autoRange;
     Clock::time_point bigSince;
     dispatch_source_t sigs[2];
+    bool testFailed;            // --self-test has not (yet) passed
     std::string problem;        // why Start is unavailable, "" if the sensor is ready
     Clock::time_point checked;
 }
@@ -577,6 +580,7 @@ static NSTextField *label(NSString *s, double size, NSColor *c, NSFontWeight w =
     for (int i = 0; i < 80 && sensor.busy(); i++) usleep(100000);
     if (sensor.busy()) _exit(1);  // SDK stuck, do not hang the Mac app
     sensor.finish();
+    if (testFailed) exit(1);  // the motor is off by now
     return NSTerminateNow;
 }
 
@@ -594,7 +598,21 @@ static NSTextField *label(NSString *s, double size, NSColor *c, NSFontWeight w =
            sensor.revolutions, plot->overlay.UTF8String);
     fflush(stdout);
 }
+// Ends the self-test with an error unless the sensor is scanning and the latest revolution has points.
+- (BOOL)checkLive {
+    std::string why;
+    {
+        std::lock_guard<std::mutex> l(sensor.mu);
+        if (sensor.state != State::Scanning) why = sensor.message;
+        else if (sensor.scans.empty() || sensor.scans.back().pts.empty()) why = "The sensor is scanning, but no points were received.";
+    }
+    if (why.empty()) return YES;
+    fprintf(stderr, "Self-test FAILED: %s\n", why.c_str());
+    [NSApp terminate:nil];
+    return NO;
+}
 - (void)selfTest {
+    testFailed = true;
     void (^at)(double, dispatch_block_t) = ^(double s, dispatch_block_t b) {
         dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(s * NSEC_PER_SEC)), dispatch_get_main_queue(), b);
     };
@@ -603,10 +621,16 @@ static NSTextField *label(NSString *s, double size, NSColor *c, NSFontWeight w =
         if (!self->problem.empty()) { fprintf(stderr, "Self-test stopped: the sensor is not available.\n"); exit(1); }
         [self->startBtn performClick:nil];
     });
-    at(9, ^{ [self snap:@"1_live.png"]; });
-    at(14, ^{ [self snap:@"2_live.png"]; [self->stopBtn performClick:nil]; });
+    at(9, ^{ [self snap:@"1_live.png"]; [self checkLive]; });
+    at(14, ^{ [self snap:@"2_live.png"]; if ([self checkLive]) [self->stopBtn performClick:nil]; });
     at(17, ^{ [self snap:@"3_stopped.png"]; [self->startBtn performClick:nil]; });
-    at(24, ^{ [self snap:@"4_restarted.png"]; [NSApp terminate:nil]; });
+    at(24, ^{
+        [self snap:@"4_restarted.png"];
+        if (![self checkLive]) return;
+        self->testFailed = false;
+        printf("Self-test passed.\n");
+        [NSApp terminate:nil];
+    });
 }
 @end
 
