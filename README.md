@@ -9,6 +9,10 @@ This is an unofficial project. It is not affiliated with or endorsed by Slamtec.
 
 ![RPLIDAR C1 Viewer showing a live scan of a room](docs/images/screenshot.png)
 
+<!-- When docs/images/demo.gif exists, remove the comment marks from the next line:
+![Live scan in motion](docs/images/demo.gif)
+-->
+
 ## What it shows
 
 - A live view from above, with distance rings and angles
@@ -22,6 +26,10 @@ This is an unofficial project. It is not affiliated with or endorsed by Slamtec.
 - A USB cable that carries data, not only power
 - A Mac (see the table)
 - Apple's command-line tools
+
+<!-- When docs/images/setup.jpg exists, remove the comment marks from the next line:
+![RPLIDAR C1 connected to a Mac by USB](docs/images/setup.jpg)
+-->
 
 | System | Status |
 |---|---|

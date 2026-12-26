@@ -1,0 +1,35 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Apple Silicon
+            runner: macos-26
+          - name: Intel
+            runner: macos-26-intel
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Show the Mac
+        run: sw_vers && uname -m
+      - name: Build
+        run: ./build.sh
+      # There is no lidar here, so only check that the app starts and shows its help.
+      - name: Run --help
+        run: '"./RPLIDAR C1 Viewer.app/Contents/MacOS/c1_viewer" --help'
