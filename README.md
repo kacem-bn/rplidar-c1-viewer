@@ -15,6 +15,10 @@ This is an unofficial project. It is not affiliated with or endorsed by Slamtec.
 ![Live scan in motion](docs/images/demo.gif)
 -->
 
+## Why I made this
+
+I couldn't find an application to test my lidar on my Mac, so I built my own. I share it here so everyone can use it.
+
 ## What it shows
 
 - A live view from above, with distance rings and angles
