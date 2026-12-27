@@ -17,7 +17,7 @@ This is an unofficial project. It is not affiliated with or endorsed by Slamtec.
 
 ## Why I made this
 
-I couldn't find an application to test my lidar on my Mac, so I built my own. I share it here so everyone can use it.
+I couldn't find an application to test my lidar on my Mac, so I built my own. I share it here so everyone can use it for free for noncommercial purposes.
 
 ## What it shows
 
@@ -171,7 +171,9 @@ delete the `rplidar-c1-viewer` folder.
 
 ## License and credits
 
-- The viewer is by Kacem Ben Messaoud, under the [MIT License](LICENSE).
+- The viewer is by Kacem Ben Messaoud, under the [PolyForm Noncommercial License 1.0.0](LICENSE). You can use, change
+  and share it for any noncommercial purpose, but commercial use needs my permission. To ask, open an issue on GitHub.
+- Version 1.0.0 was released under the MIT License, and that version stays under MIT.
 - `third_party/rplidar_sdk` contains part of the **Slamtec RPLIDAR SDK, version 2.1.0**. It is copyright RoboPeak
   Team and Shanghai Slamtec Co., Ltd., under its own [BSD license](third_party/rplidar_sdk/LICENSE). The files are
   unchanged. They come from the `sdk` folder of

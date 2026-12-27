@@ -28,8 +28,8 @@ cat > "$APP/Contents/Info.plist" <<'PL'
 <key>CFBundleIdentifier</key><string>local.rplidar-c1-viewer</string>
 <key>CFBundleExecutable</key><string>c1_viewer</string>
 <key>CFBundlePackageType</key><string>APPL</string>
-<key>CFBundleShortVersionString</key><string>1.0.0</string>
-<key>CFBundleVersion</key><string>3</string>
+<key>CFBundleShortVersionString</key><string>1.0.1</string>
+<key>CFBundleVersion</key><string>4</string>
 <key>CFBundleIconFile</key><string>AppIcon</string>
 <key>LSApplicationCategoryType</key><string>public.app-category.utilities</string>
 <key>NSHighResolutionCapable</key><true/>
